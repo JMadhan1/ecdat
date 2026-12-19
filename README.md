@@ -8,6 +8,7 @@
 
 [![Live Demo](https://img.shields.io/badge/▶_Live_Demo-ecdat.jmadhan.me-E11D48?style=for-the-badge)](https://ecdat.jmadhan.me)
 [![Try a scan](https://img.shields.io/badge/Try_a_live_scan-/demo-0F172A?style=for-the-badge)](https://ecdat.jmadhan.me/demo)
+[![Pitch Deck](https://img.shields.io/badge/📊_Pitch_Deck-download-6D28D9?style=for-the-badge)](https://ecdat.jmadhan.me/pitch)
 
 ![CycloneDX 1.6](https://img.shields.io/badge/CBOM-CycloneDX_1.6-6D28D9)
 ![SARIF 2.1.0](https://img.shields.io/badge/Export-SARIF_2.1.0-2563EB)
@@ -17,7 +18,7 @@
 
 <br/>
 
-**🌐 Live:** **[ecdat.jmadhan.me](https://ecdat.jmadhan.me)**  ·  **Challenge:** CH‑44  ·  **Team:** AI LONE STARS
+**🌐 Live:** **[ecdat.jmadhan.me](https://ecdat.jmadhan.me)**  ·  **📊 Deck:** **[/pitch](https://ecdat.jmadhan.me/pitch)**  ·  **Challenge:** CH‑44  ·  **Team:** AI LONE STARS
 
 </div>
 
