@@ -24,16 +24,16 @@
     .drawer-in { animation: drawerIn .2s cubic-bezier(.22,1,.36,1); }
     .rise { animation: riseIn .45s ease both; }
     body { -webkit-font-smoothing: antialiased; }
-    .card { background: linear-gradient(180deg, rgba(23,35,59,.70), rgba(15,23,42,.70)); }
-    .glow { box-shadow: 0 0 0 1px rgba(52,209,227,.12), 0 24px 60px -28px rgba(52,209,227,.30); }
-    .grid-bg { background-image: radial-gradient(circle at 1px 1px, rgba(148,163,184,.08) 1px, transparent 0); background-size: 32px 32px; }
+    .card { background:#ffffff; }
+    .shadow-soft { box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 12px 32px -14px rgba(15,23,42,.12); }
+    .grid-bg { background-image: radial-gradient(circle at 1px 1px, rgba(15,23,42,.045) 1px, transparent 0); background-size: 32px 32px; }
     ::-webkit-scrollbar { width: 10px; height: 10px; }
-    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,.18); border-radius: 8px; }
-    ::selection { background: rgba(52,209,227,.25); }
+    ::-webkit-scrollbar-thumb { background: rgba(100,116,139,.30); border-radius: 8px; }
+    ::selection { background: rgba(220,38,38,.18); }
     @media (prefers-reduced-motion: reduce) { .rise, .drawer-in { animation: none; } }
   </style>
 </head>
-<body class="grid-bg bg-[#070b14] text-slate-200">
+<body class="grid-bg bg-slate-50 text-slate-800">
   <div id="root"></div>
   <script src="/static/app.js"></script>
 </body>

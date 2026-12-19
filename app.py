@@ -145,6 +145,12 @@ def dashboard():
     return FileResponse(os.path.join(STATIC_DIR, "index.html"))
 
 
+@app.get("/demo", response_class=HTMLResponse)
+def demo():
+    """Demo showcase: a live sample scan inline, plus a gallery of real repos to scan."""
+    return FileResponse(os.path.join(STATIC_DIR, "demo.html"))
+
+
 @app.get("/legacy", response_class=HTMLResponse)
 def legacy_dashboard(request: Request, path: str | None = Query(default=None),
                      repo: str | None = Query(default=None)):

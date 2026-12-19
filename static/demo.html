@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECDAT — Live demo</title>
+  <meta name="description" content="See ECDAT scan a real codebase: findings, Mosca risk, Harvest-Now-Decrypt-Later exposure, and NIST PQC migration guidance — live." />
+  <script src="/static/vendor/tailwind.js"></script>
+  <style>
+    .shadow-soft { box-shadow: 0 1px 2px rgba(15,23,42,.05), 0 12px 32px -14px rgba(15,23,42,.12); }
+    .grid-bg { background-image: radial-gradient(circle at 1px 1px, rgba(15,23,42,.05) 1px, transparent 0); background-size: 34px 34px; }
+    @keyframes rise { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none} }
+    .rise { animation: rise .5s ease both; }
+    @media (prefers-reduced-motion: reduce){ .rise{ animation:none } }
+  </style>
+</head>
+<body class="bg-white text-slate-800 antialiased">
+
+  <!-- NAV -->
+  <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/85 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
+      <a href="/" class="flex items-center gap-2.5">
+        <div class="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-red-600 to-rose-600 text-[15px] font-black text-white shadow-soft">Ɛ</div>
+        <span class="text-[17px] font-bold tracking-tight text-slate-900">ECDAT</span>
+        <span class="hidden rounded-full border border-red-200 bg-red-50 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-red-700 sm:inline">Live demo</span>
+      </a>
+      <nav class="flex items-center gap-1 text-sm text-slate-600">
+        <a href="/" class="hidden rounded-lg px-3 py-1.5 hover:text-slate-900 sm:block">Home</a>
+        <a href="/app" class="rounded-lg bg-slate-900 px-3.5 py-1.5 font-medium text-white hover:bg-slate-800">Open dashboard →</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="grid-bg border-b border-slate-200">
+    <div class="mx-auto max-w-6xl px-5 py-14 text-center">
+      <span class="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-medium text-red-700">
+        <span class="h-1.5 w-1.5 animate-pulse rounded-full bg-red-500"></span> Running a real scan — no mock data
+      </span>
+      <h1 class="mt-5 text-4xl font-extrabold tracking-tight text-slate-900 sm:text-5xl">See ECDAT in action</h1>
+      <p class="mx-auto mt-4 max-w-2xl text-lg text-slate-600">
+        Below is a live scan of a sample codebase — every finding, risk score and migration target is produced
+        by the same engine that scans your repos. Then try it on a real-world library.
+      </p>
+    </div>
+  </section>
+
+  <!-- SAMPLE SCAN (live) -->
+  <section class="mx-auto max-w-6xl px-5 py-12">
+    <div class="flex flex-wrap items-end justify-between gap-2">
+      <div>
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900">Sample scan — bundled demo repository</h2>
+        <p class="mt-1 text-sm text-slate-500">A small intentionally-vulnerable codebase: RSA/ECC keys, a self-signed TLS cert, weak hashes and one PQC-safe algorithm.</p>
+      </div>
+      <a href="/app" class="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white hover:bg-slate-800">Open in full dashboard →</a>
+    </div>
+
+    <div id="sample" class="mt-6">
+      <div class="rounded-2xl border border-slate-200 bg-white p-12 text-center shadow-soft">
+        <div class="mx-auto mb-3 h-7 w-7 animate-spin rounded-full border-2 border-slate-200 border-t-red-500"></div>
+        <div class="text-sm text-slate-600">Running the live sample scan…</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GALLERY -->
+  <section class="border-t border-slate-200 bg-slate-50">
+    <div class="mx-auto max-w-6xl px-5 py-14">
+      <h2 class="text-center text-2xl font-bold tracking-tight text-slate-900">Try it on a real-world library</h2>
+      <p class="mx-auto mt-2 max-w-xl text-center text-sm text-slate-600">These are live scans of real public repositories. Click any card — the scan runs in seconds.</p>
+      <div class="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+
+        <a href="/app?repo=https://github.com/paramiko/paramiko" class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-soft transition hover:border-red-300">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-slate-900">paramiko/paramiko</h3>
+            <span class="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 ring-1 ring-red-200">High risk</span>
+          </div>
+          <p class="mt-2 text-sm text-slate-600">Pure-Python SSH. RSA, ECDSA and DSA host keys, Diffie-Hellman key exchange — a textbook quantum-exposure case.</p>
+          <div class="mt-4 text-sm font-medium text-red-700 group-hover:text-red-800">Run live scan →</div>
+        </a>
+
+        <a href="/app?repo=https://github.com/pyca/pyopenssl" class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-soft transition hover:border-red-300">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-slate-900">pyca/pyopenssl</h3>
+            <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200">Mixed</span>
+          </div>
+          <p class="mt-2 text-sm text-slate-600">TLS/X.509 bindings over OpenSSL. Certificate handling, RSA and EC keys, legacy protocol surface.</p>
+          <div class="mt-4 text-sm font-medium text-red-700 group-hover:text-red-800">Run live scan →</div>
+        </a>
+
+        <a href="/app?repo=https://github.com/psf/requests" class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-soft transition hover:border-red-300">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-slate-900">psf/requests</h3>
+            <span class="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-semibold text-emerald-700 ring-1 ring-emerald-200">Mostly safe</span>
+          </div>
+          <p class="mt-2 text-sm text-slate-600">The HTTP library. TLS session handling and hashing — a good look at a well-maintained dependency.</p>
+          <div class="mt-4 text-sm font-medium text-red-700 group-hover:text-red-800">Run live scan →</div>
+        </a>
+
+        <a href="/app?repo=https://github.com/pyca/cryptography" class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-soft transition hover:border-red-300">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-slate-900">pyca/cryptography</h3>
+            <span class="rounded-full bg-red-50 px-2 py-0.5 text-[11px] font-semibold text-red-700 ring-1 ring-red-200">Crypto-heavy</span>
+          </div>
+          <p class="mt-2 text-sm text-slate-600">The library everything else builds on — every primitive in one place. See how AST verification separates real calls from test vectors.</p>
+          <div class="mt-4 text-sm font-medium text-red-700 group-hover:text-red-800">Run live scan →</div>
+        </a>
+
+        <a href="/app?repo=https://github.com/pallets/flask" class="group rounded-2xl border border-slate-200 bg-white p-6 shadow-soft transition hover:border-red-300">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-slate-900">pallets/flask</h3>
+            <span class="rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-semibold text-amber-700 ring-1 ring-amber-200">Web app</span>
+          </div>
+          <p class="mt-2 text-sm text-slate-600">A web framework. Session signing and token hashing — the crypto a typical application actually ships.</p>
+          <div class="mt-4 text-sm font-medium text-red-700 group-hover:text-red-800">Run live scan →</div>
+        </a>
+
+        <div class="rounded-2xl border border-dashed border-slate-300 bg-white p-6">
+          <h3 class="font-semibold text-slate-900">Your own repo</h3>
+          <p class="mt-2 text-sm text-slate-600">Any public GitHub repository works. Paste a URL and scan it live.</p>
+          <form id="ownForm" class="mt-4 flex gap-2">
+            <input id="ownRepo" type="text" placeholder="github.com/owner/repo" autocomplete="off" spellcheck="false"
+              class="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm text-slate-900 placeholder-slate-400 outline-none focus:border-red-400" />
+            <button type="submit" class="shrink-0 rounded-lg bg-red-600 px-3.5 py-2 text-sm font-bold text-white hover:bg-red-700">Scan</button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <footer class="border-t border-slate-200 bg-white py-8">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-5 text-xs text-slate-500 sm:flex-row">
+      <span>ECDAT · Enterprise Cryptographic Discovery &amp; Post-Quantum Readiness Analyzer</span>
+      <span>SHORE 2026 · CH-44 · Mosca: X + Y &gt; Z ⇒ migrate now</span>
+    </div>
+  </footer>
+
+  <script>
+    // --- own-repo form ---
+    function parseRepo(v){
+      v=(v||"").trim(); if(!v) return null;
+      const m=v.match(/github\.com[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/tree\/[\w./-]+)?\/?$/i);
+      if(m) return "https://github.com/"+m[1]+"/"+m[2].replace(/\.git$/,"");
+      const s=v.match(/^([\w.-]+)\/([\w.-]+)$/);
+      if(s) return "https://github.com/"+s[1]+"/"+s[2];
+      return null;
+    }
+    document.getElementById('ownForm').addEventListener('submit', e=>{
+      e.preventDefault();
+      const u=parseRepo(document.getElementById('ownRepo').value);
+      const i=document.getElementById('ownRepo');
+      if(!u){ i.classList.add('border-red-500'); return; }
+      window.location.href="/app?repo="+encodeURIComponent(u);
+    });
+
+    // --- live sample scan render ---
+    const BAND = {
+      red:   { chip:"bg-red-50 text-red-700 ring-red-200",         dot:"bg-red-500",     bar:"bg-red-500",     stat:"text-red-600",     grad:"from-red-600 to-rose-600" },
+      amber: { chip:"bg-amber-50 text-amber-700 ring-amber-200",   dot:"bg-amber-500",   bar:"bg-amber-500",   stat:"text-amber-600",   grad:"from-amber-500 to-orange-500" },
+      green: { chip:"bg-emerald-50 text-emerald-700 ring-emerald-200", dot:"bg-emerald-500", bar:"bg-emerald-500", stat:"text-emerald-600", grad:"from-emerald-500 to-teal-500" },
+    };
+    const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+    function tile(label,value,accent){
+      return '<div class="rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-soft"><div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">'+label+'</div><div class="mt-1 text-[28px] font-extrabold leading-none tabular-nums '+(accent||"text-slate-900")+'">'+value+'</div></div>';
+    }
+    function chip(band){ const b=BAND[band]||BAND.green; return '<span class="inline-flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[11px] font-semibold ring-1 ring-inset '+b.chip+'"><span class="h-1.5 w-1.5 rounded-full '+b.dot+'"></span>'+band.toUpperCase()+'</span>'; }
+
+    (async function(){
+      const box = document.getElementById('sample');
+      try{
+        const res = await fetch('/findings');
+        const d = await res.json();
+        if(!res.ok || d.error) throw new Error(d.error || ('HTTP '+res.status));
+        const s = d.summary, b = BAND[s.overall]||BAND.green;
+
+        let html = '<div class="rise space-y-4">';
+        // summary tiles
+        html += '<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">';
+        html += '<div class="relative overflow-hidden rounded-2xl bg-gradient-to-br p-4 text-white shadow-soft '+b.grad+'"><div class="text-[10px] font-semibold uppercase tracking-wider text-white/80">Overall posture</div><div class="mt-1 text-3xl font-extrabold capitalize">'+esc(s.overall)+'</div><div class="mt-0.5 text-[11px] text-white/80">'+s.total+' assets</div></div>';
+        html += tile('Findings', s.total);
+        html += tile('Red', s.red, 'text-red-600');
+        html += tile('Amber', s.amber, 'text-amber-600');
+        html += tile('Green', s.green, 'text-emerald-600');
+        html += tile('HNDL exposed', s.quantum_exposed, 'text-red-600');
+        html += '</div>';
+
+        // HNDL banner
+        if(s.quantum_exposed){
+          const top = d.findings.find(f=>f.mosca && f.mosca.exposed);
+          html += '<div class="rounded-2xl border border-red-200 bg-red-50 p-4"><div class="flex items-start gap-3">'
+            + '<span class="mt-0.5 inline-flex shrink-0 items-center gap-1.5 rounded-full bg-red-600 px-2.5 py-1 text-[11px] font-bold tracking-wide text-white"><span class="h-1.5 w-1.5 rounded-full bg-white"></span>HARVEST NOW · DECRYPT LATER</span>'
+            + '<div class="text-sm leading-relaxed text-red-900"><strong>'+s.quantum_exposed+'</strong> finding'+(s.quantum_exposed===1?' is':'s are')+' already exposed — data shelf-life plus migration time outruns the estimated quantum-computer arrival (X + Y &gt; Z).'
+            + (top?' Top: <strong>'+esc(top.display)+'</strong> at <code class="rounded bg-white px-1 font-mono text-red-700 ring-1 ring-red-200">'+esc(top.location)+'</code> → <strong>'+esc(top.recommendation)+'</strong>.':'')
+            + '</div></div></div>';
+        }
+
+        // table
+        let rows = d.findings.map(f=>{
+          const exposed = f.mosca && f.mosca.exposed;
+          return '<tr class="border-t border-slate-100 '+(exposed?'bg-red-50/50':'')+'">'
+            + '<td class="px-3 py-3 '+(exposed?'border-l-2 border-red-500':'border-l-2 border-transparent')+'">'+chip(f.band)+'</td>'
+            + '<td class="px-3 py-3"><div class="font-semibold text-slate-900">'+esc(f.display)
+              + (exposed?' <span class="rounded bg-red-600 px-1 py-0.5 text-[9px] font-bold text-white align-middle">HNDL</span>':'')
+              + (f.pqc_safe?' <span class="rounded bg-emerald-600 px-1 py-0.5 text-[9px] font-bold text-white align-middle">PQC ✓</span>':'')
+              + '</div><div class="text-xs text-slate-500">'+esc(f.headline)+'</div></td>'
+            + '<td class="px-3 py-3 capitalize text-slate-600">'+esc(f.type)+'</td>'
+            + '<td class="px-3 py-3"><code class="font-mono text-xs text-slate-500">'+esc(f.location)+'</code></td>'
+            + '<td class="px-3 py-3 tabular-nums text-slate-600">'+esc(f.data_lifetime_years)+'y</td>'
+            + '<td class="px-3 py-3 font-medium text-slate-800">'+esc(f.recommendation)+'</td>'
+            + '</tr>';
+        }).join('');
+        html += '<div class="overflow-x-auto rounded-2xl border border-slate-200 bg-white shadow-soft"><table class="min-w-full text-sm">'
+          + '<thead class="text-left text-[11px] uppercase tracking-wider text-slate-500"><tr class="border-b border-slate-200 bg-slate-50">'
+          + '<th class="px-3 py-3 font-semibold">Risk</th><th class="px-3 py-3 font-semibold">Algorithm</th><th class="px-3 py-3 font-semibold">Type</th><th class="px-3 py-3 font-semibold">Location</th><th class="px-3 py-3 font-semibold">Shelf-life</th><th class="px-3 py-3 font-semibold">PQC replacement</th>'
+          + '</tr></thead><tbody>'+rows+'</tbody></table></div>';
+
+        html += '<div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs text-slate-400"><span>'+s.total+' findings · CycloneDX 1.6 CBOM and one-page PDF available in the dashboard.</span>'
+          + '<a href="/app" class="font-medium text-red-700 hover:text-red-800">Explore every finding + Mosca breakdown →</a></div>';
+        html += '</div>';
+        box.innerHTML = html;
+      }catch(e){
+        box.innerHTML = '<div class="rounded-2xl border border-red-200 bg-red-50 p-6 text-sm text-red-700">Sample scan failed to load: '+esc(e.message||e)+' · <a href="/app" class="underline">open the dashboard</a></div>';
+      }
+    })();
+  </script>
+</body>
+</html>
