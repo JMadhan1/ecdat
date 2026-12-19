@@ -164,6 +164,16 @@ def demo():
     return FileResponse(os.path.join(STATIC_DIR, "demo.html"))
 
 
+@app.get("/pitch")
+def pitch():
+    """Download the ECDAT pitch deck (.pptx)."""
+    return FileResponse(
+        os.path.join(STATIC_DIR, "ECDAT_Pitch_Deck.pptx"),
+        media_type="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        filename="ECDAT_Pitch_Deck.pptx",
+    )
+
+
 @app.get("/legacy", response_class=HTMLResponse)
 def legacy_dashboard(request: Request, path: str | None = Query(default=None),
                      repo: str | None = Query(default=None)):
