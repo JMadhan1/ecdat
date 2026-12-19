@@ -1,66 +1,114 @@
-# ECDAT — Enterprise Cryptographic Discovery & Post-Quantum Readiness Analyzer (CH-44)
+<div align="center">
 
-**Live demo:** https://ecdat.jmadhan.me · **Source:** https://github.com/JMadhan1/ecdat
+# 🔐 ECDAT
 
-Paste any public GitHub repo on the landing page and ECDAT scans it live — no signup, nothing stored.
+### Enterprise Cryptographic Discovery & Post‑Quantum Readiness Analyzer
 
-ECDAT scans a codebase and answers three questions:
-1. **Where** are we using cryptography a quantum computer will break (RSA, ECC, old TLS/SSH, weak hashes)?
-2. **How urgent** is each case (Mosca `risk_score` + red / amber / green `band`)?
-3. **What** do we replace it with (ML-KEM / ML-DSA / AES-256 / SHA-2)?
+**Find the cryptography a quantum computer will break — in any repo, in seconds.**
 
-> Framing: a **cryptography inventory scanner with a quantum-risk score** — not a quantum project.
+[![Live Demo](https://img.shields.io/badge/▶_Live_Demo-ecdat.jmadhan.me-E11D48?style=for-the-badge)](https://ecdat.jmadhan.me)
+[![Try a scan](https://img.shields.io/badge/Try_a_live_scan-/demo-0F172A?style=for-the-badge)](https://ecdat.jmadhan.me/demo)
 
-## Pipeline (per Workflow Design)
-`Scan (code ∥ deps ∥ certs)  →  CBOM (CycloneDX 1.6)  →  Mosca risk  →  PQC fix`
-Three scanners run and merge into one finding stream, then score → recommend → display.
+![CycloneDX 1.6](https://img.shields.io/badge/CBOM-CycloneDX_1.6-6D28D9)
+![SARIF 2.1.0](https://img.shields.io/badge/Export-SARIF_2.1.0-2563EB)
+![NIST PQC](https://img.shields.io/badge/Fixes-ML--KEM_·_ML--DSA-059669)
+![Mosca](https://img.shields.io/badge/Risk-Mosca_X+Y>Z-DC2626)
+![No signup](https://img.shields.io/badge/No_signup-nothing_stored-334155)
 
-## Phase status
-- **Phase 1 (DONE) — core engine, frozen:** scanner, policy file, CycloneDX 1.6 CBOM,
-  Mosca risk engine (numeric `risk_score` + band), PQC recommender, CLI, FastAPI frozen
-  contract, Phase-1 server-rendered table over the planted demo repo.
-- **Phase 2 (DONE) — UI & polish:** React dashboard at `GET /` (summary header, All/Red/Amber/Green
-  + category filters, per-finding detail drawer with the full Mosca breakdown), one-page
-  **PDF report** at `GET /report` (ReportLab, HNDL callout front and centre), CBOM JSON export,
-  and the 90-second demo pitch below. The engine/API schema is unchanged. Phase-1 Jinja table
-  kept at `GET /legacy` as a zero-JS fallback.
+<br/>
 
-The dashboard is a single-port static SPA (React + htm + Tailwind, **no build step**) that
-consumes the frozen API (`POST /scan` then `GET /findings`); `ecdat/static/`. All JS/CSS is
-**vendored locally** in `static/vendor/` — no CDN, so the demo runs with **zero network**.
-If ReportLab is ever missing, `GET /report?format=html` returns a print-to-PDF page.
+**🌐 Live:** **[ecdat.jmadhan.me](https://ecdat.jmadhan.me)**  ·  **Challenge:** CH‑44  ·  **Team:** AI LONE STARS
 
-## Finding schema (frozen — matches System Architecture)
-`id, algorithm, variant, display, type, primitive, category, location, file, line,
-protocol, key_size, evidence, quantum_vulnerable, classically_broken,
-data_lifetime_years, business_criticality, risk_score, band, recommendation, rationale, mosca`
-Plus additive detection-quality metadata (safe for existing consumers): `confidence`
-(`high` = AST-confirmed call / parsed cert / dependency pin · `medium` = pattern match in
-live code), `is_test` (finding lives in a test file), `pqc_safe` (a NIST PQC algorithm — green).
+</div>
 
-## Detection quality — why this isn't `grep`
-A naïve regex scanner flags its own comments and documentation as live vulnerabilities. ECDAT
-does not:
-- **Comment & docstring masking.** Python is tokenised (`tokenize`) and comments + triple-quoted
-  docstrings are blanked **before** detection; other languages strip `//` and `/* */`. Single-line
-  string literals are kept (SSH/TLS cipher-suite names are real config). Inline `# ecdat:` policy
-  tags are still read from the original source, so the feature survives masking.
-- **AST confirmation.** Python files are parsed (`ast`); a finding backed by a real call node
-  (`rsa.generate_private_key`, `ec.SECP256R1()`, `hashlib.md5`) is marked **`confidence: high`**
-  and reported **at the call site**, not at a nearby comment. The real curve (P-256/384/521) is
-  read from the AST instead of assumed.
-- **PQC-aware.** ML-KEM / ML-DSA / SLH-DSA (Kyber/Dilithium/SPHINCS+) are recognised as **green,
-  already-migrated** controls — so a hybrid handshake reads as progress, not a red flag.
-- **Test-code tagging.** Findings in `tests/` are tagged `is_test` so business priority is clear.
+---
 
-### Real-repository validation
-Run against **paramiko** (a public SSH library, 70 Python files), ECDAT finds 35 real crypto
-uses (RSA keygen, `ec.SECP256R1`, x25519 ECDH, SHA-1/MD5/3DES) with **0 comment false positives**
-(a naïve pass produced 9), correctly flags its **mlkem768x25519** hybrid KEX as green, and
-AST-confirms 22 of 35. It scans the **1,444-file** `.venv` dependency tree in ~30 s, still with
-zero comment false positives. (`python ecdat_scan.py <path> -o out` on any repo.)
+## ⚡ The 10‑second pitch
 
-## Run — API
+> A quantum computer powerful enough to break today's encryption is coming — and **you can't migrate what you can't see.** RSA, elliptic curves, old TLS and weak hashes are scattered across your code, dependencies and certificates, and nobody has the inventory.
+>
+> **Paste any public GitHub repo into ECDAT.** In seconds it finds every piece of quantum‑vulnerable cryptography, scores what's exposed *today*, grades your readiness **A–F**, and hands you the exact NIST fix — plus a CBOM, a SARIF report and a PDF. No install. No signup. Nothing stored.
+
+**👉 Try it right now:** [ecdat.jmadhan.me/demo](https://ecdat.jmadhan.me/demo)
+
+---
+
+## 🎯 Why now
+
+| | |
+|---|---|
+| **2031** | Hard US federal deadline — EO 14412 + OMB M‑26‑15 move agencies and contractors off RSA/ECC. CNSA 2.0 requires PQC by 2031. |
+| **HNDL** | **Harvest Now, Decrypt Later** — adversaries steal encrypted data *today* and decrypt it once quantum hardware exists. Long‑lived secrets are already exposed. |
+| **2030 → 2035** | NIST IR 8547: quantum‑vulnerable public‑key crypto is **deprecated after 2030, disallowed after 2035.** |
+
+---
+
+## ✨ What makes ECDAT different (not just `grep`)
+
+🧠 **AST‑verified detection** — Python is tokenised and parsed; a finding is confirmed at the real **call site**, not a mention in a comment. On the public **paramiko** repo: **35 real findings, 0 comment false positives** (a naïve regex pass threw 9).
+
+⏱️ **Mosca risk scoring** — every finding scored `0–1` and banded 🔴/🟡/🟢. We tell you what's **exposed today** (`X + Y > Z`), not just what's weak.
+
+🏅 **A–F readiness grade** — one headline score for the whole repo, so leadership sees progress at a glance.
+
+📅 **Compliance & timeline mapping** — each finding mapped to **NIST IR 8547 / CNSA 2.0 / SP 800‑131A** with its deprecation deadline. Auditor‑ready evidence.
+
+🌍 **Multi‑language** — Python (AST) **+ Go, Java, C/OpenSSL, JavaScript/TypeScript** idioms.
+
+🔁 **CI‑native** — a GitHub Action calls `/sarif` and uploads findings straight to your **Security tab**, so crypto can't drift between audits.
+
+✅ **PQC‑aware** — ML‑KEM / ML‑DSA / SLH‑DSA (Kyber/Dilithium/SPHINCS+) are recognised as **green, already‑migrated** controls. A hybrid handshake reads as progress, not a red flag.
+
+---
+
+## 🧪 See it on real code
+
+| Repo | What ECDAT finds |
+|------|------------------|
+| 🏦 **[JMadhan1/acme-ledger](https://ecdat.jmadhan.me/app?repo=https://github.com/JMadhan1/acme-ledger)** | A deliberately‑vulnerable fintech service — **25 findings, grade F**, across **Go, Java & Python**: RSA‑1024, ECDSA P‑256, MD5/SHA‑1, 3DES, RC4, TLS 1.0 — and ML‑KEM/ML‑DSA correctly flagged green. |
+| 🔑 **[paramiko/paramiko](https://ecdat.jmadhan.me/app?repo=paramiko/paramiko)** | A real SSH library — RSA keygen, `ec.SECP256R1`, x25519 ECDH, SHA‑1/MD5/3DES, with its `mlkem768x25519` hybrid KEX flagged green. |
+| 🔒 **[pyca/pyopenssl](https://ecdat.jmadhan.me/app?repo=pyca/pyopenssl)** | Certificate & TLS‑heavy codebase. |
+
+> Click any row, then open a 🔴 finding → the drawer shows the **Mosca breakdown**, the **compliance deadline**, and the **exact NIST fix**.
+
+---
+
+## 🔄 How it works — one scan, four stages
+
+```
+   Scan                 Inventory              Score                 Fix
+┌───────────┐       ┌──────────────┐     ┌──────────────┐     ┌──────────────┐
+│ code ∥    │  ──▶  │ CycloneDX 1.6│ ──▶ │ Mosca engine │ ──▶ │ ML‑KEM /     │
+│ deps ∥    │       │ CBOM + SARIF │     │ X + Y > Z ?  │     │ ML‑DSA /     │
+│ certs     │       │ 2.1.0        │     │ 🔴 🟡 🟢      │     │ AES‑256      │
+└───────────┘       └──────────────┘     └──────────────┘     └──────────────┘
+```
+
+Three scanners (source · dependencies · certificates) merge into one finding stream, then score → recommend → display.
+
+---
+
+## 🚀 Drop it into CI
+
+Add `.github/workflows/ecdat.yml` and quantum‑risk findings appear in your GitHub **Security** tab on every push — no secrets, no install:
+
+```yaml
+name: ECDAT post-quantum scan
+on: [push, pull_request]
+jobs:
+  crypto-scan:
+    runs-on: ubuntu-latest
+    permissions: { security-events: write }
+    steps:
+      - run: curl -sSf "https://ecdat.jmadhan.me/sarif?repo=https://github.com/${{ github.repository }}" -o ecdat.sarif
+      - uses: github/codeql-action/upload-sarif@v3
+        with: { sarif_file: ecdat.sarif, category: ecdat }
+```
+
+---
+
+## 🖥️ Run it locally
+
 ```powershell
 cd ecdat
 python -m venv .venv
@@ -68,85 +116,67 @@ python -m venv .venv
 .venv\Scripts\python.exe scripts\gen_cert.py          # plant the RSA-2048 demo cert
 .venv\Scripts\python.exe -m uvicorn app:app --app-dir . --port 8000
 ```
-Open http://127.0.0.1:8000 — the landing page. Click a demo or paste a GitHub URL;
-the dashboard lives at `/app` (scans the bundled `demo_repo` when no `?repo=` is given).
 
-## Run — CLI
+Open **http://127.0.0.1:8000** — the landing page. Click a demo or paste a GitHub URL; the dashboard lives at `/app`.
+
+**CLI:**
 ```powershell
-.venv\Scripts\python.exe ecdat_scan.py demo_repo -o out
-# writes out\findings.json and out\cbom.json
+.venv\Scripts\python.exe ecdat_scan.py demo_repo -o out   # writes out\findings.json + out\cbom.json
 ```
 
-## Frozen API contract
+---
+
+## 🔌 API
+
 | Route | Purpose |
 |-------|---------|
-| `POST /scan` `{"path":"<repo>"}` | run a scan, cache it, return summary |
-| `GET /findings` `[?path=]` | ranked findings + summary (cached) |
-| `GET /cbom` `[?path=]` | CycloneDX 1.6 CBOM download |
-| `GET /report` `[?path=]` | one-page **PDF** report (ReportLab); `?format=html` → print-to-PDF fallback |
-| `GET /healthz` | liveness |
 | `GET /` | **B2B landing page** — paste a public GitHub repo URL to scan |
-| `GET /app` `[?repo=<github-url>]` | **React dashboard** (filters + detail drawer; live custom-repo scan) |
-| `?repo=<github-url>` on `/scan` `/findings` `/cbom` `/report` | scan **any public GitHub repo** server-side (tarball → temp dir, read-only, file/time-capped) |
-| `GET /legacy` | Phase-1 server-rendered Jinja table (zero-JS fallback) |
-| `GET /static/*` | dashboard SPA assets |
-| `GET /api/scan`, `GET /api/cbom` | convenience aliases |
+| `GET /app` `[?repo=<github-url>]` | **React dashboard** — readiness grade, filters, per‑finding Mosca + compliance drawer |
+| `GET /demo` | **Live demo page** — sample scan, real‑repo gallery, CI snippet |
+| `GET /findings` `[?path=\|?repo=]` | ranked findings + summary (grade, bands, languages, compliance) |
+| `GET /cbom` `[?path=\|?repo=]` | **CycloneDX 1.6** Cryptographic Bill of Materials |
+| `GET /sarif` `[?path=\|?repo=]` | **SARIF 2.1.0** for GitHub code scanning / CI |
+| `GET /report` `[?path=\|?repo=]` | one‑page **PDF** report (ReportLab) |
+| `GET /healthz` | liveness |
+| `?repo=<github-url>` | scan **any public GitHub repo** server‑side (tarball → temp dir, read‑only, file/time‑capped) |
 
-## Layout
+Stateless & serverless (Vercel) — fetch read‑only, scan, return, discard. No login, no database.
+
+---
+
+## 📊 The Mosca model
+
+`risk_score ∈ [0,1]` rises with data lifetime, criticality and exposure; it is **0 when not quantum‑vulnerable**. A finding is 🔴 **red** if classically broken **OR** (quantum‑vulnerable **AND** `X + Y > Z`), 🟡 **amber** if quantum‑vulnerable but shorter‑lived / deprecated, 🟢 **green** otherwise. Constants: `MIGRATION_YEARS=3` (Y), `CRQC_YEARS=7` (Z).
+
+> The **ECDSA‑P256 15‑year signature** scores **0.91 / red / HNDL** — `X + Y = 18 > Z = 7`, exposed today. That's the headline card.
+
+---
+
+## 🗂️ Project layout
+
 ```
 ecdat/
-  app.py                  FastAPI (frozen contract)
-  ecdat_scan.py           CLI -> findings.json + cbom.json
+  app.py                  FastAPI (frozen contract) + /sarif + /demo
+  ecdat_scan.py           CLI → findings.json + cbom.json
   ecdat_core/
-    scanner.py            Stage 1 — code ∥ deps ∥ certs/TLS
+    scanner.py            Stage 1 — code ∥ deps ∥ certs/TLS (Python AST + Go/Java/C/JS)
     cbom.py               Stage 2 — CycloneDX 1.6 CBOM
     risk.py               Stage 3 — Mosca risk_score + band + PQC map
+    compliance.py         NIST IR 8547 / CNSA 2.0 mapping + A–F readiness grade
+    sarif.py              SARIF 2.1.0 export
     report.py             Stage 4 — one-page PDF report (ReportLab)
-    policy.py             data-lifetime / criticality policy file
-    pipeline.py           run_scan() / build_cbom()
+    pipeline.py           run_scan() / build_cbom() / build_sarif()
     models.py             Finding dataclass (frozen schema)
-  static/                 Phase-2 React dashboard (index.html + app.js; vendor/ = local React/htm/Tailwind, no CDN)
-  templates/
-    dashboard.html        Phase-1 Jinja table (served at /legacy)
-    report.html           print-to-PDF fallback (served at /report?format=html)
-  scripts/gen_cert.py
+  static/                 React dashboard + landing + demo (no build step, vendored, no CDN)
   demo_repo/              planted findings + ecdat_policy.json
 ```
 
-## Mosca model
-`risk_score ∈ [0,1]` rises with data lifetime, criticality, and exposure; it is **0 when
-not quantum-vulnerable**. A finding is `red` if classically broken OR (quantum-vulnerable AND
-`X + Y > Z`), `amber` if quantum-vulnerable but shorter-lived / deprecated, `green` otherwise.
-Constants: `MIGRATION_YEARS=3` (Y), `CRQC_YEARS=7` (Z). The **ECDSA-P256 15-year signature**
-in `signing.py` scores **0.91 / red / HNDL** — the headline card.
-```
+---
 
-## Demo repo → expected result
-11 findings: **5 red / 5 amber / 1 green**, overall RED, 1 harvest-now-decrypt-later.
-`secure.py` (AES-256-GCM) is the green control proving no false positives.
+<div align="center">
 
-## 90-second demo pitch (hits the rubric: recall · CBOM compliance · migration accuracy)
-Pre-flight: start the server, open `http://127.0.0.1:8000`, let the first scan finish so the
-table is warm. Then:
+**One scan, and you have a quantum‑readiness program.**
 
-1. **Hook (15s).** "By 2031, federal systems and their contractors must drop RSA and ECC
-   (EO 14412 + OMB M-26-15). The hard part isn't migrating — it's that no one knows where
-   their cryptography even lives."
-2. **Scan → recall (25s).** "ECDAT scanned this repo and found **11 cryptographic uses** across
-   source, dependencies, and a certificate." Point at the summary header (5 red / 5 amber /
-   1 green). That green `secure.py` card is the control — **we don't throw false positives.**
-3. **CBOM → compliance (15s).** Click **Download CBOM** — "a standards-compliant CycloneDX 1.6
-   **Cryptographic Bill of Materials**," open the JSON. Note the **`AST ✓`** badges: "every
-   finding is an AST-confirmed call, not a grep hit in a comment — we ran this on the public
-   **paramiko** repo and threw zero false positives."
-4. **Risk + fix → accuracy (25s).** Click the **RED HNDL card** (ECDSA P-256). The drawer shows
-   **X + Y = 18 > Z = 7 → exposed today.** "This signature protects data for 15 years, but a
-   quantum computer breaks it long before then — harvest now, decrypt later. ECDAT's fix:
-   **migrate to ML-DSA (FIPS 204).**" Then **Download PDF** — the one-page report leads with
-   that exact callout.
-5. **Close (10s).** "Source today; binaries and containers are the same engine with new parsers.
-   One scan, and you have a quantum-readiness program."
+🌐 **[ecdat.jmadhan.me](https://ecdat.jmadhan.me)** · CH‑44 · SHORE Hackathon 2026 · Team AI LONE STARS
 
-**Rehearsal rule:** run the live scan twice before presenting; the demo must work first try.
-If asked "what about binaries and containers?" → *"roadmap — same engine, additional scanner
-plugins; we built source + dependencies + certs end-to-end for a working demo."*
+</div>
