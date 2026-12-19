@@ -15,6 +15,7 @@ import ast
 import io
 import os
 import re
+import time
 import tokenize
 from typing import Iterable, Optional
 
@@ -417,10 +418,23 @@ def scan_certificate(root: str, path: str) -> list[Finding]:
 # ----------------------------------------------------------------------------
 # Top-level repo scan (three detectors, merged stream)
 # ----------------------------------------------------------------------------
-def scan_repo(root: str) -> list[Finding]:
+def scan_repo(root: str, limits: dict | None = None, stats: dict | None = None) -> list[Finding]:
+    """Scan a repo. `limits` may cap live/serverless scans:
+      {"max_source_files": int, "time_budget_s": float}
+    `stats` (if given) is filled with {"source_files_scanned", "capped"}.
+    """
     root = os.path.abspath(root)
+    limits = limits or {}
+    max_files = limits.get("max_source_files")
+    budget = limits.get("time_budget_s")
+    t0 = time.time()
     findings: list[Finding] = []
+    n_src = 0
+    capped = False
     for path in walk_files(root):
+        if budget and (time.time() - t0) > budget:
+            capped = True
+            break
         ext = os.path.splitext(path)[1].lower()
         base = os.path.basename(path).lower()
         if base == "requirements.txt":
@@ -432,5 +446,12 @@ def scan_repo(root: str) -> list[Finding]:
         elif ext in CERT_EXTS:
             findings += scan_certificate(root, path)
         elif ext in SOURCE_EXTS:
+            if max_files and n_src >= max_files:
+                capped = True
+                break
+            n_src += 1
             findings += scan_source_file(root, path)
+    if stats is not None:
+        stats["source_files_scanned"] = n_src
+        stats["capped"] = capped
     return findings

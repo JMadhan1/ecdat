@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ECDAT — Post-Quantum Readiness for any codebase</title>
+  <meta name="description" content="Scan any public GitHub repo for quantum-vulnerable cryptography. Get a CycloneDX CBOM, a Mosca risk score, and a migration plan — in seconds. No signup." />
+  <script src="/static/vendor/tailwind.js"></script>
+  <style>
+    .grad-text { background: linear-gradient(100deg,#34d1e3 0%,#5b9bf0 55%,#8b8cf7 100%); -webkit-background-clip:text; background-clip:text; color:transparent; }
+    .glow { box-shadow: 0 0 0 1px rgba(52,209,227,.15), 0 20px 60px -20px rgba(52,209,227,.35); }
+    .card { background: linear-gradient(180deg,rgba(23,35,59,.75),rgba(17,27,45,.75)); }
+    .grid-bg { background-image: radial-gradient(circle at 1px 1px, rgba(148,163,184,.10) 1px, transparent 0); background-size: 34px 34px; }
+    @keyframes rise { from{opacity:0; transform:translateY(10px)} to{opacity:1; transform:none} }
+    .rise { animation: rise .6s ease both; }
+  </style>
+</head>
+<body class="bg-[#070b14] text-slate-200 antialiased">
+
+  <!-- NAV -->
+  <header class="sticky top-0 z-30 border-b border-white/5 bg-[#070b14]/80 backdrop-blur">
+    <div class="mx-auto flex max-w-6xl items-center justify-between px-5 py-3.5">
+      <a href="/" class="flex items-center gap-2.5">
+        <div class="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-br from-cyan-400 to-indigo-500 text-[15px] font-black text-[#070b14]">Ɛ</div>
+        <span class="text-[17px] font-bold tracking-tight text-white">ECDAT</span>
+        <span class="hidden rounded-full border border-white/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cyan-300 sm:inline">PQC Readiness</span>
+      </a>
+      <nav class="flex items-center gap-1 text-sm text-slate-300">
+        <a href="#how" class="hidden rounded-lg px-3 py-1.5 hover:text-white sm:block">How it works</a>
+        <a href="#features" class="hidden rounded-lg px-3 py-1.5 hover:text-white sm:block">Features</a>
+        <a href="#pricing" class="hidden rounded-lg px-3 py-1.5 hover:text-white sm:block">Pricing</a>
+        <a href="/app" class="rounded-lg bg-white/10 px-3.5 py-1.5 font-medium text-white ring-1 ring-white/10 hover:bg-white/15">Open dashboard →</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="grid-bg relative overflow-hidden">
+    <div class="pointer-events-none absolute -top-40 left-1/2 h-96 w-[52rem] -translate-x-1/2 rounded-full bg-cyan-500/10 blur-3xl"></div>
+    <div class="mx-auto max-w-6xl px-5 pb-16 pt-16 sm:pt-24">
+      <div class="rise mx-auto max-w-3xl text-center">
+        <span class="inline-flex items-center gap-2 rounded-full border border-cyan-400/20 bg-cyan-400/5 px-3 py-1 text-xs font-medium text-cyan-300">
+          <span class="h-1.5 w-1.5 rounded-full bg-cyan-400"></span> Mandated by 2031 — EO 14412 &amp; OMB M-26-15
+        </span>
+        <h1 class="mt-5 text-4xl font-extrabold leading-[1.1] tracking-tight text-white sm:text-6xl">
+          Find the crypto a quantum<br class="hidden sm:block" /> computer will <span class="grad-text">break</span> — in any repo.
+        </h1>
+        <p class="mx-auto mt-5 max-w-2xl text-lg text-slate-400">
+          Paste a public GitHub repository. ECDAT inventories every cryptographic use, scores each one by
+          quantum risk, and hands you a <span class="text-slate-200">CycloneDX CBOM</span> and a
+          <span class="text-slate-200">migration plan</span> — in seconds.
+        </p>
+
+        <!-- SCAN BOX -->
+        <form id="scanForm" class="glow mx-auto mt-8 flex max-w-xl flex-col gap-2 rounded-2xl border border-white/10 bg-[#0c1322]/80 p-2 sm:flex-row">
+          <div class="flex flex-1 items-center gap-2 rounded-xl bg-white/[0.03] px-3">
+            <svg class="h-5 w-5 shrink-0 text-slate-500" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .5A11.5 11.5 0 0 0 8.4 22.9c.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1.1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.8 1.3 3.5 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.3 1.2a11.5 11.5 0 0 1 6 0C17.3 4.4 18.3 4.7 18.3 4.7c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 5.7.4.4.8 1.1.8 2.2v3.3c0 .4.2.7.8.6A11.5 11.5 0 0 0 12 .5Z"/></svg>
+            <input id="repoUrl" type="text" autocomplete="off" spellcheck="false"
+              placeholder="github.com/owner/repo"
+              class="w-full bg-transparent py-3 text-[15px] text-white placeholder-slate-500 outline-none" />
+          </div>
+          <button type="submit" class="rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-500 px-5 py-3 text-[15px] font-bold text-[#070b14] transition hover:brightness-110">
+            Scan free →
+          </button>
+        </form>
+        <p class="mt-3 text-xs text-slate-500">No signup · nothing stored · public repos · scans up to 400 files live</p>
+
+        <!-- quick picks + recent -->
+        <div class="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
+          <span class="text-slate-500">Try:</span>
+          <button data-demo="https://github.com/paramiko/paramiko" class="demo rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-slate-300 hover:border-cyan-400/40 hover:text-white">paramiko (SSH)</button>
+          <button data-demo="https://github.com/pyca/pyopenssl" class="demo rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-slate-300 hover:border-cyan-400/40 hover:text-white">pyOpenSSL</button>
+          <a href="/app" class="rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-slate-300 hover:border-cyan-400/40 hover:text-white">Built-in demo repo</a>
+        </div>
+        <div id="recent" class="mt-4 hidden flex-wrap items-center justify-center gap-2 text-xs"></div>
+      </div>
+
+      <!-- stat band -->
+      <div class="mx-auto mt-14 grid max-w-4xl grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="card rounded-xl border border-white/5 p-4 text-center"><div class="text-2xl font-extrabold text-white">2031</div><div class="mt-1 text-xs text-slate-400">Federal PQC deadline</div></div>
+        <div class="card rounded-xl border border-white/5 p-4 text-center"><div class="text-2xl font-extrabold text-white">HNDL</div><div class="mt-1 text-xs text-slate-400">Harvest now, decrypt later</div></div>
+        <div class="card rounded-xl border border-white/5 p-4 text-center"><div class="text-2xl font-extrabold text-white">1.6</div><div class="mt-1 text-xs text-slate-400">CycloneDX CBOM</div></div>
+        <div class="card rounded-xl border border-white/5 p-4 text-center"><div class="text-2xl font-extrabold text-white">AST</div><div class="mt-1 text-xs text-slate-400">Verified, not grep</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section id="how" class="mx-auto max-w-6xl px-5 py-20">
+    <h2 class="text-center text-3xl font-bold tracking-tight text-white">From repo to readiness in three steps</h2>
+    <p class="mx-auto mt-3 max-w-xl text-center text-slate-400">No agents to install, no config. It reads your code the way a cryptographer would — then tells you what to fix first.</p>
+    <div class="mt-12 grid gap-5 md:grid-cols-3">
+      <div class="card rounded-2xl border border-white/5 p-6">
+        <div class="grid h-10 w-10 place-items-center rounded-lg bg-cyan-400/10 text-lg font-bold text-cyan-300">1</div>
+        <h3 class="mt-4 text-lg font-semibold text-white">Paste a repo</h3>
+        <p class="mt-2 text-sm text-slate-400">Drop in any public GitHub URL. We fetch it server-side — nothing is installed, nothing is stored.</p>
+      </div>
+      <div class="card rounded-2xl border border-white/5 p-6">
+        <div class="grid h-10 w-10 place-items-center rounded-lg bg-indigo-400/10 text-lg font-bold text-indigo-300">2</div>
+        <h3 class="mt-4 text-lg font-semibold text-white">Scan &amp; score</h3>
+        <p class="mt-2 text-sm text-slate-400">Code, dependencies and certificates are swept for RSA, ECC, weak hashes and legacy TLS — each scored with Mosca's inequality.</p>
+      </div>
+      <div class="card rounded-2xl border border-white/5 p-6">
+        <div class="grid h-10 w-10 place-items-center rounded-lg bg-emerald-400/10 text-lg font-bold text-emerald-300">3</div>
+        <h3 class="mt-4 text-lg font-semibold text-white">Fix with confidence</h3>
+        <p class="mt-2 text-sm text-slate-400">Every finding points to its NIST PQC replacement — ML-KEM, ML-DSA, AES-256 — plus an exportable CBOM and a one-page report.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section id="features" class="border-y border-white/5 bg-[#0a1020]">
+    <div class="mx-auto max-w-6xl px-5 py-20">
+      <h2 class="text-center text-3xl font-bold tracking-tight text-white">Built like a real crypto tool, not a grep script</h2>
+      <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div class="card rounded-2xl border border-white/5 p-6">
+          <h3 class="text-base font-semibold text-white">AST-verified detection</h3>
+          <p class="mt-2 text-sm text-slate-400">Comments and docstrings are masked; findings are confirmed against the Python AST. Validated on paramiko with <span class="text-cyan-300">zero false positives</span>.</p>
+        </div>
+        <div class="card rounded-2xl border border-white/5 p-6">
+          <h3 class="text-base font-semibold text-white">Mosca risk score</h3>
+          <p class="mt-2 text-sm text-slate-400">X (data shelf-life) + Y (migration) &gt; Z (quantum arrival) ⇒ exposed today. Each finding gets a defensible 0–1 score and a red/amber/green band.</p>
+        </div>
+        <div class="card rounded-2xl border border-white/5 p-6">
+          <h3 class="text-base font-semibold text-white">CycloneDX 1.6 CBOM</h3>
+          <p class="mt-2 text-sm text-slate-400">A standards-compliant Cryptographic Bill of Materials you can hand to auditors or feed into your SBOM pipeline.</p>
+        </div>
+        <div class="card rounded-2xl border border-white/5 p-6">
+          <h3 class="text-base font-semibold text-white">PQC migration plan</h3>
+          <p class="mt-2 text-sm text-slate-400">Already-migrated algorithms (ML-KEM/ML-DSA) are recognised as safe; everything else maps to its NIST FIPS replacement.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRICING -->
+  <section id="pricing" class="mx-auto max-w-6xl px-5 py-20">
+    <h2 class="text-center text-3xl font-bold tracking-tight text-white">Simple, team-ready pricing</h2>
+    <p class="mx-auto mt-3 max-w-xl text-center text-slate-400">Start free on public repos. Scale to private code and continuous scanning when you're ready.</p>
+    <div class="mt-12 grid gap-5 lg:grid-cols-3">
+      <div class="card rounded-2xl border border-white/5 p-7">
+        <div class="text-sm font-semibold text-slate-300">Free</div>
+        <div class="mt-2 text-4xl font-extrabold text-white">$0</div>
+        <div class="text-xs text-slate-500">forever</div>
+        <ul class="mt-5 space-y-2.5 text-sm text-slate-400">
+          <li>✓ Scan any public GitHub repo</li>
+          <li>✓ CBOM + PDF export</li>
+          <li>✓ Mosca risk scoring</li>
+          <li>✓ No signup</li>
+        </ul>
+        <a href="#top" onclick="document.getElementById('repoUrl').focus()" class="mt-6 block rounded-xl border border-white/10 py-2.5 text-center text-sm font-semibold text-white hover:bg-white/5">Scan a repo</a>
+      </div>
+      <div class="card relative rounded-2xl border border-cyan-400/30 p-7 glow">
+        <span class="absolute -top-3 left-7 rounded-full bg-gradient-to-br from-cyan-400 to-indigo-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[#070b14]">Most popular</span>
+        <div class="text-sm font-semibold text-cyan-300">Team</div>
+        <div class="mt-2 text-4xl font-extrabold text-white">$49<span class="text-base font-medium text-slate-400">/mo</span></div>
+        <div class="text-xs text-slate-500">per organization</div>
+        <ul class="mt-5 space-y-2.5 text-sm text-slate-300">
+          <li>✓ Everything in Free</li>
+          <li>✓ Private repos &amp; larger codebases</li>
+          <li>✓ CI scan on every pull request</li>
+          <li>✓ Policy file (data-lifetime rules)</li>
+          <li>✓ Shareable report links</li>
+        </ul>
+        <a href="#top" onclick="document.getElementById('repoUrl').focus()" class="mt-6 block rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-500 py-2.5 text-center text-sm font-bold text-[#070b14] hover:brightness-110">Start free trial</a>
+      </div>
+      <div class="card rounded-2xl border border-white/5 p-7">
+        <div class="text-sm font-semibold text-slate-300">Enterprise</div>
+        <div class="mt-2 text-4xl font-extrabold text-white">Custom</div>
+        <div class="text-xs text-slate-500">annual</div>
+        <ul class="mt-5 space-y-2.5 text-sm text-slate-400">
+          <li>✓ Binaries &amp; container scanning</li>
+          <li>✓ Self-hosted / air-gapped</li>
+          <li>✓ SSO &amp; audit logs</li>
+          <li>✓ Compliance mapping (EO 14412)</li>
+        </ul>
+        <a href="#how" class="mt-6 block rounded-xl border border-white/10 py-2.5 text-center text-sm font-semibold text-white hover:bg-white/5">Talk to us</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="border-t border-white/5">
+    <div class="mx-auto max-w-4xl px-5 py-16 text-center">
+      <h2 class="text-3xl font-bold text-white">Don't wait for the quantum deadline to find out.</h2>
+      <p class="mx-auto mt-3 max-w-xl text-slate-400">See your cryptographic exposure in under a minute.</p>
+      <button onclick="document.getElementById('repoUrl').focus();window.scrollTo({top:0,behavior:'smooth'})" class="mt-6 rounded-xl bg-gradient-to-br from-cyan-400 to-indigo-500 px-6 py-3 font-bold text-[#070b14] hover:brightness-110">Scan your repo free →</button>
+    </div>
+  </section>
+
+  <footer class="border-t border-white/5 py-8">
+    <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-5 text-xs text-slate-500 sm:flex-row">
+      <span>ECDAT · Enterprise Cryptographic Discovery &amp; Post-Quantum Readiness Analyzer</span>
+      <span>SHORE 2026 · CH-44 · Mosca: X + Y &gt; Z ⇒ migrate now</span>
+    </div>
+  </footer>
+
+  <a id="top"></a>
+  <script>
+    const KEY = "ecdat_recent";
+    function parseRepo(v){
+      v = (v||"").trim();
+      if(!v) return null;
+      const m = v.match(/github\.com[/:]([\w.-]+)\/([\w.-]+?)(?:\.git)?(?:\/tree\/[\w./-]+)?\/?$/i);
+      if(m) return "https://github.com/"+m[1]+"/"+m[2].replace(/\.git$/,"");
+      const slug = v.match(/^([\w.-]+)\/([\w.-]+)$/);     // owner/repo shorthand
+      if(slug) return "https://github.com/"+slug[1]+"/"+slug[2];
+      return null;
+    }
+    function go(url){
+      const u = parseRepo(url);
+      if(!u){ const i=document.getElementById('repoUrl'); i.focus(); i.classList.add('ring-2','ring-red-500/60','rounded-xl'); return; }
+      saveRecent(u);
+      window.location.href = "/app?repo=" + encodeURIComponent(u);
+    }
+    function saveRecent(u){
+      let r = []; try{ r = JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){}
+      r = [u, ...r.filter(x=>x!==u)].slice(0,6);
+      localStorage.setItem(KEY, JSON.stringify(r));
+    }
+    function renderRecent(){
+      let r = []; try{ r = JSON.parse(localStorage.getItem(KEY)||"[]"); }catch(e){}
+      const box = document.getElementById('recent');
+      if(!r.length){ box.classList.add('hidden'); return; }
+      box.classList.remove('hidden');
+      box.innerHTML = '<span class="text-slate-500">Recent:</span>' + r.map(u=>{
+        const name = u.replace("https://github.com/","");
+        return '<button data-demo="'+u+'" class="demo rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-slate-300 hover:border-cyan-400/40 hover:text-white">'+name+'</button>';
+      }).join("");
+      bindDemos();
+    }
+    function bindDemos(){ document.querySelectorAll('.demo').forEach(b=>b.onclick=()=>go(b.dataset.demo)); }
+    document.getElementById('scanForm').addEventListener('submit', e=>{ e.preventDefault(); go(document.getElementById('repoUrl').value); });
+    bindDemos(); renderRecent();
+  </script>
+</body>
+</html>

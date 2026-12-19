@@ -23,7 +23,7 @@ def reportlab_available() -> bool:
         return False
 
 
-def build_report_pdf(path: str) -> bytes:
+def build_report_pdf(path: str, limits: dict | None = None, target_label: str | None = None) -> bytes:
     """Render a one-page PDF for the repo at `path`. Returns raw PDF bytes."""
     from reportlab.lib import colors
     from reportlab.lib.enums import TA_LEFT
@@ -34,7 +34,7 @@ def build_report_pdf(path: str) -> bytes:
         Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle,
     )
 
-    result = run_scan(path)
+    result = run_scan(path, limits=limits, target_label=target_label)
     s = result["summary"]
     findings = result["findings"]
     generated = result["generated"][:19].replace("T", " ")
