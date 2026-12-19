@@ -212,8 +212,8 @@ function Drawer({ f, onClose }) {
                 <div class="rounded-lg bg-slate-50 p-2"><div class="text-[10px] uppercase text-slate-400">Z · CRQC</div><div class="font-bold tabular-nums">${m.crqc_years}y</div></div>
               </div>
               <div class=${"mt-3 rounded-lg p-2.5 text-center text-sm font-semibold " + (exposed ? "bg-red-100 text-red-700" : "bg-emerald-100 text-emerald-700")}>
-                X + Y = ${m.x_plus_y}  ${exposed ? ">" : "≤"}  Z = ${m.crqc_years}
-                <div class="mt-0.5 text-xs font-normal">${exposed ? "Exposed today — migrate first." : "Not yet Mosca-exposed."}</div>
+                X + Y = ${m.x_plus_y}  ${m.x_plus_y > m.crqc_years ? ">" : "≤"}  Z = ${m.crqc_years}
+                <div class="mt-0.5 text-xs font-normal">${exposed ? "Exposed today — migrate first." : (f.quantum_vulnerable ? "Not yet Mosca-exposed." : "Quantum-safe — harvest-now-decrypt-later does not apply.")}</div>
               </div>
               <div class="mt-3 flex flex-wrap gap-2 text-xs">
                 <span class=${"rounded-full px-2 py-0.5 " + (f.quantum_vulnerable ? "bg-red-100 text-red-700" : "bg-slate-100 text-slate-500")}>${f.quantum_vulnerable ? "Quantum-vulnerable" : "Quantum-safe"}</span>
