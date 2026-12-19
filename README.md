@@ -1,6 +1,8 @@
 # ECDAT — Enterprise Cryptographic Discovery & Post-Quantum Readiness Analyzer (CH-44)
 
-**Live demo:** https://ecdat-lyart.vercel.app · **Source:** https://github.com/JMadhan1/ecdat
+**Live demo:** https://ecdat.jmadhan.me · **Source:** https://github.com/JMadhan1/ecdat
+
+Paste any public GitHub repo on the landing page and ECDAT scans it live — no signup, nothing stored.
 
 ECDAT scans a codebase and answers three questions:
 1. **Where** are we using cryptography a quantum computer will break (RSA, ECC, old TLS/SSH, weak hashes)?
@@ -66,7 +68,8 @@ python -m venv .venv
 .venv\Scripts\python.exe scripts\gen_cert.py          # plant the RSA-2048 demo cert
 .venv\Scripts\python.exe -m uvicorn app:app --app-dir . --port 8000
 ```
-Open http://127.0.0.1:8000 (scans `demo_repo` by default).
+Open http://127.0.0.1:8000 — the landing page. Click a demo or paste a GitHub URL;
+the dashboard lives at `/app` (scans the bundled `demo_repo` when no `?repo=` is given).
 
 ## Run — CLI
 ```powershell
@@ -82,7 +85,9 @@ Open http://127.0.0.1:8000 (scans `demo_repo` by default).
 | `GET /cbom` `[?path=]` | CycloneDX 1.6 CBOM download |
 | `GET /report` `[?path=]` | one-page **PDF** report (ReportLab); `?format=html` → print-to-PDF fallback |
 | `GET /healthz` | liveness |
-| `GET /` | **React dashboard** (filters + detail drawer) |
+| `GET /` | **B2B landing page** — paste a public GitHub repo URL to scan |
+| `GET /app` `[?repo=<github-url>]` | **React dashboard** (filters + detail drawer; live custom-repo scan) |
+| `?repo=<github-url>` on `/scan` `/findings` `/cbom` `/report` | scan **any public GitHub repo** server-side (tarball → temp dir, read-only, file/time-capped) |
 | `GET /legacy` | Phase-1 server-rendered Jinja table (zero-JS fallback) |
 | `GET /static/*` | dashboard SPA assets |
 | `GET /api/scan`, `GET /api/cbom` | convenience aliases |
