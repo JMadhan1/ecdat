@@ -129,6 +129,40 @@
     </div>
   </section>
 
+  <!-- CI INTEGRATION -->
+  <section class="border-t border-slate-200">
+    <div class="mx-auto max-w-6xl px-5 py-14">
+      <h2 class="text-center text-2xl font-bold tracking-tight text-slate-900">Built for your pipeline</h2>
+      <p class="mx-auto mt-2 max-w-2xl text-center text-sm text-slate-600">
+        Every scan exports a <strong>CycloneDX 1.6 CBOM</strong>, a <strong>SARIF 2.1.0</strong> report and a <strong>PDF</strong>.
+        Drop this workflow in and quantum-risk findings appear in your GitHub <strong>Security</strong> tab on every push — no secrets, no install.
+      </p>
+      <div class="mx-auto mt-8 max-w-3xl overflow-hidden rounded-2xl border border-slate-200 shadow-soft">
+        <div class="flex items-center gap-1.5 border-b border-white/10 bg-slate-900 px-4 py-2.5">
+          <span class="h-2.5 w-2.5 rounded-full bg-red-400"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-amber-400"></span>
+          <span class="h-2.5 w-2.5 rounded-full bg-emerald-400"></span>
+          <span class="ml-3 font-mono text-xs text-slate-400">.github/workflows/ecdat.yml</span>
+        </div>
+        <pre class="overflow-x-auto bg-slate-900 p-4 text-xs leading-relaxed text-slate-100"><code>name: ECDAT post-quantum scan
+on: [push, pull_request]
+jobs:
+  crypto-scan:
+    runs-on: ubuntu-latest
+    permissions: { security-events: write }
+    steps:
+      - run: curl -sSf "https://ecdat.jmadhan.me/sarif?repo=https://github.com/${{ github.repository }}" -o ecdat.sarif
+      - uses: github/codeql-action/upload-sarif@v3
+        with: { sarif_file: ecdat.sarif, category: ecdat }</code></pre>
+      </div>
+      <p class="mx-auto mt-4 max-w-2xl text-center text-xs text-slate-500">
+        Prefer an API? <code class="rounded bg-slate-100 px-1 font-mono text-slate-700">GET /sarif?repo=…</code>,
+        <code class="rounded bg-slate-100 px-1 font-mono text-slate-700">/cbom?repo=…</code> and
+        <code class="rounded bg-slate-100 px-1 font-mono text-slate-700">/report?repo=…</code> return machine-readable results for any public repo.
+      </p>
+    </div>
+  </section>
+
   <footer class="border-t border-slate-200 bg-white py-8">
     <div class="mx-auto flex max-w-6xl flex-col items-center justify-between gap-2 px-5 text-xs text-slate-500 sm:flex-row">
       <span>ECDAT · Enterprise Cryptographic Discovery &amp; Post-Quantum Readiness Analyzer</span>
@@ -160,6 +194,7 @@
       amber: { chip:"bg-amber-50 text-amber-700 ring-amber-200",   dot:"bg-amber-500",   bar:"bg-amber-500",   stat:"text-amber-600",   grad:"from-amber-500 to-orange-500" },
       green: { chip:"bg-emerald-50 text-emerald-700 ring-emerald-200", dot:"bg-emerald-500", bar:"bg-emerald-500", stat:"text-emerald-600", grad:"from-emerald-500 to-teal-500" },
     };
+    const GRADE_GRAD = { A:"from-emerald-500 to-teal-500", B:"from-emerald-500 to-teal-500", C:"from-amber-500 to-orange-500", D:"from-red-600 to-rose-600", F:"from-red-600 to-rose-600" };
     const esc = s => String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
     function tile(label,value,accent){
       return '<div class="rounded-2xl border border-slate-200 bg-white px-4 py-3.5 shadow-soft"><div class="text-[10px] font-semibold uppercase tracking-wider text-slate-500">'+label+'</div><div class="mt-1 text-[28px] font-extrabold leading-none tabular-nums '+(accent||"text-slate-900")+'">'+value+'</div></div>';
@@ -177,7 +212,8 @@
         let html = '<div class="rise space-y-4">';
         // summary tiles
         html += '<div class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">';
-        html += '<div class="relative overflow-hidden rounded-2xl bg-gradient-to-br p-4 text-white shadow-soft '+b.grad+'"><div class="text-[10px] font-semibold uppercase tracking-wider text-white/80">Overall posture</div><div class="mt-1 text-3xl font-extrabold capitalize">'+esc(s.overall)+'</div><div class="mt-0.5 text-[11px] text-white/80">'+s.total+' assets</div></div>';
+        var gg = GRADE_GRAD[s.grade] || b.grad;
+        html += '<div class="relative overflow-hidden rounded-2xl bg-gradient-to-br p-4 text-white shadow-soft '+gg+'"><div class="flex items-start justify-between gap-2"><div><div class="text-[10px] font-semibold uppercase tracking-wider text-white/80">Readiness grade</div><div class="mt-0.5 text-4xl font-black leading-none">'+esc(s.grade||'—')+'</div></div><div class="text-right text-[11px] leading-tight text-white/85">'+(s.grade_score!=null?s.grade_score+'/100':'')+'<br>'+esc(s.overall)+' posture</div></div><div class="mt-1.5 text-[11px] font-medium text-white/90">'+esc(s.grade_label||(s.total+" assets"))+'</div></div>';
         html += tile('Findings', s.total);
         html += tile('Red', s.red, 'text-red-600');
         html += tile('Amber', s.amber, 'text-amber-600');

@@ -120,6 +120,16 @@ def build_report_pdf(path: str, limits: dict | None = None, target_label: str | 
     ]))
     story.append(posture)
 
+    # --- readiness grade + compliance timeline ---
+    story.append(Spacer(1, 6))
+    story.append(Paragraph(
+        f"<b>Post-quantum readiness grade: {s.get('grade', '-')}</b> "
+        f"({s.get('grade_score', '')}/100 &mdash; {s.get('grade_label', '')}). "
+        f"{s.get('disallowed', 0)} finding(s) use already-disallowed cryptography (NIST SP 800-131A); "
+        f"quantum-vulnerable public-key crypto is deprecated after 2030 and disallowed after 2035 "
+        f"(NIST IR 8547), with CNSA 2.0 requiring PQC by 2031.",
+        BODY))
+
     # --- top RED findings with PQC fixes ---
     story.append(Paragraph("Top risks &amp; migration guidance", H2))
     reds = [f for f in findings if f["band"] == "red"]

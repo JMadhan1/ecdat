@@ -42,23 +42,25 @@ def walk_files(root: str) -> Iterable[str]:
 DETECTORS = [
     {
         "key": "rsa", "algorithm": "RSA", "primitive": "pke", "type": "asymmetric",
-        "regex": re.compile(r"\b(rsa\.generate_private_key|RSA\.generate|generateKeyPairSync\(['\"]rsa|KeyPairGenerator\.getInstance\(['\"]RSA)", re.I),
+        # Python / JS / Java / Go / C(OpenSSL)
+        "regex": re.compile(r"(rsa\.generate_private_key|RSA\.generate|generateKeyPairSync\(['\"]rsa|KeyPairGenerator\.getInstance\(['\"]RSA|rsa\.GenerateKey|RSA_generate_key|EVP_RSA_gen|crypto/rsa)", re.I),
         "quantum_vulnerable": True,
     },
     {
         "key": "ecdsa", "algorithm": "ECDSA", "primitive": "signature", "type": "asymmetric",
         "variant": "P-256",
-        "regex": re.compile(r"\b(ec\.ECDSA|ECDSA|SECP256R1|secp256r1|prime256v1|ec\.generate_private_key)\b"),
+        # Python / Go (ecdsa.GenerateKey, elliptic.P256) / Java ("EC") / C (EC_KEY)
+        "regex": re.compile(r"(\bECDSA\b|SECP256R1|secp256r1|prime256v1|ec\.generate_private_key|ecdsa\.GenerateKey|elliptic\.P(224|256|384|521)|KeyPairGenerator\.getInstance\(['\"]EC['\"]|EC_KEY_new|crypto/ecdsa)", re.I),
         "quantum_vulnerable": True,
     },
     {
         "key": "ecdh", "algorithm": "ECDH", "primitive": "keyagree", "type": "asymmetric",
-        "regex": re.compile(r"\b(ECDH|X25519|x25519|ec\.ECDH)\b"),
+        "regex": re.compile(r"(\bECDH\b|X25519|x25519|ec\.ECDH|ECDH_compute_key|crypto/ecdh)", re.I),
         "quantum_vulnerable": True,
     },
     {
         "key": "dh", "algorithm": "Diffie-Hellman", "primitive": "keyagree", "type": "asymmetric",
-        "regex": re.compile(r"\b(DiffieHellman|dh\.generate_parameters|DHParameter)\b"),
+        "regex": re.compile(r"(DiffieHellman|dh\.generate_parameters|DHParameter|DH_generate|DH_new|KeyAgreement\.getInstance\(['\"]DH)", re.I),
         "quantum_vulnerable": True,
     },
     {
@@ -73,18 +75,20 @@ DETECTORS = [
     },
     {
         "key": "des", "algorithm": "3DES / DES", "primitive": "blockcipher", "type": "symmetric",
-        "regex": re.compile(r"\b(TripleDES|DES3|algorithms\.DES|3DES|\bDES\b|DESede)\b"),
+        # TripleDES/DESede (py/java), 3DES, des.NewCipher (Go), DES_set_key (C)
+        "regex": re.compile(r"(TripleDES|DES3|DESede|3DES|algorithms\.DES|\bDES\b|des\.New(Triple)?(DES)?Cipher|DES_set_key|DES_ecb|crypto/des)"),
         "classically_broken": True,
     },
     {
         "key": "rc4", "algorithm": "RC4", "primitive": "streamcipher", "type": "symmetric",
-        "regex": re.compile(r"\b(ARC4|RC4)\b"),
+        "regex": re.compile(r"(\bARC4\b|\bRC4\b|rc4\.NewCipher|RC4_set_key|crypto/rc4)"),
         "classically_broken": True,
     },
     {
         "key": "tls_legacy", "algorithm": "TLS", "primitive": "protocol", "type": "protocol",
         "variant": "1.0 / 1.1",
-        "regex": re.compile(r"(PROTOCOL_TLSv1(_1)?\b|TLSVersion\.TLSv1\b|TLSv1\.1|TLS\s*1\.0|TLS\s*1\.1|SSLv3|SSLv23)", re.I),
+        # Python / Go (VersionTLS10) / Java (getInstance "TLSv1") / C (TLSv1_method)
+        "regex": re.compile(r"(PROTOCOL_TLSv1(_1)?\b|TLSVersion\.TLSv1\b|TLSv1\.1|TLS\s*1\.[01]|SSLv3|SSLv23|VersionTLS1[01]\b|getInstance\(['\"]TLSv1|TLSv1(_1)?_method|SSLv3_method)", re.I),
         "deprecated": True,
     },
     {

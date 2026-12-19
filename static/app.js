@@ -19,6 +19,17 @@ const BAND = {
            bar: "bg-emerald-500", grad: "from-emerald-500 to-teal-500",
            soft: "bg-emerald-50 ring-1 ring-inset ring-emerald-200", tint: "" },
 };
+const GRADE_GRAD = {
+  A: "from-emerald-500 to-teal-500", B: "from-emerald-500 to-teal-500",
+  C: "from-amber-500 to-orange-500", D: "from-red-600 to-rose-600", F: "from-red-600 to-rose-600",
+};
+const STATUS = {
+  disallowed: { text: "text-red-700",     soft: "bg-red-50 ring-1 ring-inset ring-red-200" },
+  deprecated: { text: "text-amber-700",   soft: "bg-amber-50 ring-1 ring-inset ring-amber-200" },
+  acceptable: { text: "text-amber-700",   soft: "bg-amber-50 ring-1 ring-inset ring-amber-200" },
+  compliant:  { text: "text-emerald-700", soft: "bg-emerald-50 ring-1 ring-inset ring-emerald-200" },
+  review:     { text: "text-slate-600",   soft: "bg-slate-50 ring-1 ring-inset ring-slate-200" },
+};
 const titleCase = (s) => (s ? s.charAt(0).toUpperCase() + s.slice(1) : s);
 const fmtTime = (iso) => { try { return new Date(iso).toLocaleString(); } catch { return iso; } };
 
@@ -82,13 +93,18 @@ function StatTile({ label, value, accent }) {
 
 function SummaryHeader({ data }) {
   const s = data.summary;
-  const b = BAND[s.overall] || BAND.green;
+  const grad = GRADE_GRAD[s.grade] || (BAND[s.overall] || BAND.green).grad;
   return html`
     <section class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-      <div class=${"relative overflow-hidden rounded-2xl bg-gradient-to-br p-4 text-white shadow-soft " + b.grad}>
-        <div class="text-[10px] font-semibold uppercase tracking-wider text-white/80">Overall posture</div>
-        <div class="mt-1 text-3xl font-extrabold capitalize">${s.overall}</div>
-        <div class="mt-0.5 text-[11px] text-white/80">${s.total} cryptographic assets</div>
+      <div class=${"relative overflow-hidden rounded-2xl bg-gradient-to-br p-4 text-white shadow-soft " + grad}>
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-white/80">Readiness grade</div>
+            <div class="mt-0.5 text-4xl font-black leading-none">${s.grade || "—"}</div>
+          </div>
+          <div class="text-right text-[11px] leading-tight text-white/85">${s.grade_score != null ? s.grade_score + "/100" : ""}<br/>${titleCase(s.overall)} posture</div>
+        </div>
+        <div class="mt-1.5 text-[11px] font-medium text-white/90">${s.grade_label || (s.total + " cryptographic assets")}</div>
       </div>
       <${StatTile} label="Findings" value=${s.total} />
       <${StatTile} label="Red"   value=${s.red}   accent="text-red-600" />
@@ -166,8 +182,9 @@ function Toolbar({ bandFilter, setBandFilter, catFilter, setCatFilter, categorie
         <option value="all">All categories</option>
         ${categories.map((c) => html`<option key=${c} value=${c}>${titleCase(c)}</option>`)}
       </select>
-      <div class="ml-auto flex gap-2">
+      <div class="ml-auto flex flex-wrap gap-2">
         <button onClick=${onReload} class="rounded-lg bg-white px-3 py-1.5 text-sm text-slate-600 ring-1 ring-inset ring-slate-200 hover:bg-slate-50">↻ Re-scan</button>
+        <a href=${"/sarif" + q} class="rounded-lg bg-white px-3 py-1.5 text-sm font-medium text-slate-700 ring-1 ring-inset ring-slate-200 hover:bg-slate-50" title="SARIF 2.1.0 for GitHub code scanning / CI">SARIF</a>
         <a href=${"/cbom" + q} class="rounded-lg bg-slate-900 px-3 py-1.5 text-sm font-medium text-white hover:bg-slate-800">Download CBOM</a>
         <a href=${"/report" + q} class="rounded-lg bg-red-600 px-3 py-1.5 text-sm font-bold text-white hover:bg-red-700">Download PDF</a>
       </div>
@@ -232,6 +249,17 @@ function Drawer({ f, onClose }) {
               <div class="mt-1 text-sm leading-relaxed text-slate-700">${f.rationale}</div>
             </div>
           </div>
+
+          ${f.compliance && html`<div>
+            <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Compliance & timeline</div>
+            <div class=${"mt-1.5 rounded-xl p-3.5 " + (STATUS[f.compliance.status] || STATUS.review).soft}>
+              <div class="flex items-center justify-between gap-2">
+                <span class=${"text-sm font-bold uppercase tracking-wide " + (STATUS[f.compliance.status] || STATUS.review).text}>${f.compliance.status}</span>
+                <span class="text-xs font-semibold text-slate-600">Deadline: ${f.compliance.deadline}</span>
+              </div>
+              <div class="mt-1 text-xs leading-relaxed text-slate-600"><span class="font-medium text-slate-700">${f.compliance.framework}</span> · ${f.compliance.note}</div>
+            </div>
+          </div>`}
 
           <div>
             <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Location & evidence</div>
@@ -346,7 +374,7 @@ function App() {
             <p class="mt-0.5 text-sm text-slate-500">
               ${data ? html`Target: ${isGithub
                   ? html`<a href=${repo} target="_blank" rel="noreferrer" class="rounded bg-slate-900 px-1.5 py-0.5 font-mono text-xs text-white hover:bg-slate-700">${data.target} ↗</a>`
-                  : html`<code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">${data.target}</code>`} · scanned ${fmtTime(data.generated)}${data.scan && data.scan.source_files_scanned ? html` · ${data.scan.source_files_scanned} files${data.scan.capped ? " (capped)" : ""}` : ""}` : "Scanning…"}
+                  : html`<code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">${data.target}</code>`} · scanned ${fmtTime(data.generated)}${data.scan && data.scan.source_files_scanned ? html` · ${data.scan.source_files_scanned} files${data.scan.capped ? " (capped)" : ""}` : ""}${data.summary.languages && data.summary.languages.length ? " · " + data.summary.languages.join(", ") : ""}` : "Scanning…"}
             </p>
           </div>
           <div class="hidden text-right text-xs text-slate-400 sm:block">CH-44 · SHORE 2026<br/>Mosca: X + Y > Z ⇒ exposed now</div>

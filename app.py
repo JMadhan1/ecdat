@@ -27,7 +27,7 @@ from fastapi.templating import Jinja2Templates
 from starlette.requests import Request
 
 from ecdat_core import run_scan, fetch
-from ecdat_core.pipeline import build_cbom
+from ecdat_core.pipeline import build_cbom, build_sarif
 from ecdat_core import report as report_mod
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -94,6 +94,19 @@ def cbom(path: str | None = Query(default=None), repo: str | None = Query(defaul
         return JSONResponse({"error": str(e)}, status_code=400)
     fname = f"ecdat-cbom-{label.replace('/', '-')}.json"
     return Response(content=json.dumps(doc, indent=2), media_type="application/json",
+                    headers={"Content-Disposition": f"attachment; filename={fname}"})
+
+
+@app.get("/sarif")
+def sarif(path: str | None = Query(default=None), repo: str | None = Query(default=None)):
+    """SARIF 2.1.0 export for GitHub code scanning / CI gating."""
+    try:
+        root, label, limits = _target(path, repo)
+        doc = build_sarif(root, limits=limits, target_label=label)
+    except fetch.FetchError as e:
+        return JSONResponse({"error": str(e)}, status_code=400)
+    fname = f"ecdat-{label.replace('/', '-')}.sarif"
+    return Response(content=json.dumps(doc, indent=2), media_type="application/sarif+json",
                     headers={"Content-Disposition": f"attachment; filename={fname}"})
 
 
