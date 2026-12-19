@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ECDAT - Cryptographic Inventory (Phase 1)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-50 text-slate-800">
+  <div class="max-w-6xl mx-auto p-6">
+
+    <header class="mb-6">
+      <h1 class="text-2xl font-bold tracking-tight">ECDAT
+        <span class="text-slate-400 font-normal text-base">· Cryptographic Inventory & Quantum-Risk</span>
+      </h1>
+      <p class="text-sm text-slate-500 mt-1">
+        Target: <code class="bg-slate-200 px-1.5 py-0.5 rounded">{{ r.target }}</code>
+        · scanned {{ r.generated[:19].replace("T", " ") }} UTC
+        · <span class="italic">Phase 1 checkpoint — basic table (Phase 2 = React dashboard)</span>
+      </p>
+    </header>
+
+    <section class="grid grid-cols-2 sm:grid-cols-5 gap-3 mb-6">
+      {% set overall_color = {'red':'bg-red-600','amber':'bg-amber-500','green':'bg-emerald-600'}[r.summary.overall] %}
+      <div class="rounded-lg p-4 text-white {{ overall_color }}">
+        <div class="text-xs uppercase opacity-80">Overall risk</div>
+        <div class="text-2xl font-bold capitalize">{{ r.summary.overall }}</div>
+      </div>
+      <div class="rounded-lg p-4 bg-white border"><div class="text-xs uppercase text-slate-500">Findings</div><div class="text-2xl font-bold">{{ r.summary.total }}</div></div>
+      <div class="rounded-lg p-4 bg-white border"><div class="text-xs uppercase text-red-600">Red</div><div class="text-2xl font-bold text-red-600">{{ r.summary.red }}</div></div>
+      <div class="rounded-lg p-4 bg-white border"><div class="text-xs uppercase text-amber-600">Amber</div><div class="text-2xl font-bold text-amber-600">{{ r.summary.amber }}</div></div>
+      <div class="rounded-lg p-4 bg-white border"><div class="text-xs uppercase text-emerald-600">Green</div><div class="text-2xl font-bold text-emerald-600">{{ r.summary.green }}</div></div>
+    </section>
+
+    {% if r.summary.quantum_exposed %}
+    <div class="mb-6 rounded-lg border border-red-300 bg-red-50 p-4 text-sm text-red-800">
+      <strong>{{ r.summary.quantum_exposed }}</strong> finding(s) are
+      <strong>"harvest now, decrypt later"</strong> exposed: data shelf-life + migration time
+      exceeds the estimated quantum-computer arrival. Migrate these first.
+    </div>
+    {% endif %}
+
+    <div class="mb-3 flex gap-3 text-sm">
+      <a href="/cbom" class="px-3 py-1.5 rounded bg-slate-800 text-white hover:bg-slate-700">Download CBOM (CycloneDX JSON)</a>
+      <a href="/findings" class="px-3 py-1.5 rounded border hover:bg-slate-100">View findings JSON</a>
+    </div>
+
+    <div class="overflow-x-auto rounded-lg border bg-white">
+      <table class="min-w-full text-sm">
+        <thead class="bg-slate-100 text-slate-600 text-left">
+          <tr>
+            <th class="px-3 py-2">Risk</th>
+            <th class="px-3 py-2">Score</th>
+            <th class="px-3 py-2">Algorithm</th>
+            <th class="px-3 py-2">Type</th>
+            <th class="px-3 py-2">Location</th>
+            <th class="px-3 py-2">Shelf-life</th>
+            <th class="px-3 py-2">PQC replacement</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y">
+          {% for f in r.findings %}
+          {% set badge = {'red':'bg-red-100 text-red-700','amber':'bg-amber-100 text-amber-700','green':'bg-emerald-100 text-emerald-700'}[f.band] %}
+          <tr class="hover:bg-slate-50 {% if f.mosca.exposed %}bg-red-50/40{% endif %}">
+            <td class="px-3 py-2">
+              <span class="inline-block px-2 py-0.5 rounded-full text-xs font-semibold {{ badge }}">{{ f.band|upper }}</span>
+            </td>
+            <td class="px-3 py-2 tabular-nums text-slate-600">{{ "%.2f"|format(f.risk_score) }}</td>
+            <td class="px-3 py-2 font-medium">
+              {{ f.display }}
+              {% if f.mosca.exposed %}<span class="ml-1 text-[10px] text-red-600 font-bold">HNDL</span>{% endif %}
+              <div class="text-xs text-slate-500">{{ f.headline }}</div>
+            </td>
+            <td class="px-3 py-2 capitalize text-slate-600">{{ f.type }}</td>
+            <td class="px-3 py-2 text-slate-500"><code>{{ f.location }}</code></td>
+            <td class="px-3 py-2 text-slate-600">{{ f.data_lifetime_years }}y</td>
+            <td class="px-3 py-2 text-slate-700">{{ f.recommendation }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <footer class="mt-6 text-xs text-slate-400">
+      ECDAT v0.1.0 · CH-44 · Mosca: X (data shelf-life) + Y (migration) &gt; Z (CRQC) ⇒ exposed now.
+    </footer>
+  </div>
+</body>
+</html>

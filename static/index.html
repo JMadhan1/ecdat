@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ECDAT · Cryptographic Inventory & Quantum-Risk</title>
+  <!-- Vendored locally (static/vendor) so the demo needs ZERO network at runtime. -->
+  <script src="/static/vendor/tailwind.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'] },
+        },
+      },
+    };
+  </script>
+  <script src="/static/vendor/react.production.min.js"></script>
+  <script src="/static/vendor/react-dom.production.min.js"></script>
+  <script src="/static/vendor/htm.umd.js"></script>
+  <style>
+    @keyframes drawerIn { from { transform: translateX(100%); } to { transform: translateX(0); } }
+    .drawer-in { animation: drawerIn .18s ease-out; }
+    body { -webkit-font-smoothing: antialiased; }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800">
+  <div id="root"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

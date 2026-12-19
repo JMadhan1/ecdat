@@ -1,0 +1,25 @@
+# Python
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# ECDAT scan output (regenerated on demand)
+out/
+out_*/
+
+# Vercel
+.vercel/
+
+# Node (only used by the pitch-deck tooling, not the app)
+node_modules/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

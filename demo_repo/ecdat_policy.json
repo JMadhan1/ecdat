@@ -1,0 +1,11 @@
+{
+  "defaults": {"data_lifetime_years": 5, "business_criticality": "medium"},
+  "rules": [
+    {"match": "signing.py", "data_lifetime_years": 15, "business_criticality": "high"},
+    {"match": "auth.py", "data_lifetime_years": 3, "business_criticality": "high"},
+    {"match": "legacy.py", "data_lifetime_years": 5, "business_criticality": "medium"},
+    {"match": "tls_config.py", "data_lifetime_years": 2, "business_criticality": "medium"},
+    {"match": "secure.py", "data_lifetime_years": 5, "business_criticality": "high"},
+    {"match": "certs/", "data_lifetime_years": 2, "business_criticality": "medium"}
+  ]
+}

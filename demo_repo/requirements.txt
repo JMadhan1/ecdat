@@ -1,0 +1,7 @@
+# Demo app dependencies — ECDAT flags the risky crypto libraries here.
+pycrypto==2.6.1          # unmaintained, known-vulnerable crypto library
+pyOpenSSL==17.5.0        # old OpenSSL bindings
+rsa==3.4.2               # pure-python RSA, outdated
+cryptography==41.0.0     # modern (OK)
+requests==2.31.0
+flask==2.3.3
