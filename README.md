@@ -1,5 +1,7 @@
 # ECDAT — Enterprise Cryptographic Discovery & Post-Quantum Readiness Analyzer (CH-44)
 
+**Live demo:** https://ecdat-lyart.vercel.app · **Source:** https://github.com/JMadhan1/ecdat
+
 ECDAT scans a codebase and answers three questions:
 1. **Where** are we using cryptography a quantum computer will break (RSA, ECC, old TLS/SSH, weak hashes)?
 2. **How urgent** is each case (Mosca `risk_score` + red / amber / green `band`)?
