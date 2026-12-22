@@ -18,7 +18,7 @@
 
 <br/>
 
-**🌐 Live:** **[ecdat.jmadhan.me](https://ecdat.jmadhan.me)**  ·  **📊 Deck:** **[/pitch](https://ecdat.jmadhan.me/pitch)**  ·  **Challenge:** CH‑44  ·  **Team:** AI LONE STARS
+**🌐 Live:** **[ecdat.jmadhan.me](https://ecdat.jmadhan.me)**  ·  **📊 Deck:** **[/pitch](https://ecdat.jmadhan.me/pitch)**  ·  **💻 Source:** **[github.com/JMadhan1/ecdat](https://github.com/JMadhan1/ecdat)**
 
 </div>
 
@@ -178,6 +178,6 @@ ecdat/
 
 **One scan, and you have a quantum‑readiness program.**
 
-🌐 **[ecdat.jmadhan.me](https://ecdat.jmadhan.me)** · CH‑44 · SHORE Hackathon 2026 · Team AI LONE STARS
+🌐 **[ecdat.jmadhan.me](https://ecdat.jmadhan.me)** · A post‑quantum cryptography portfolio project · [github.com/JMadhan1/ecdat](https://github.com/JMadhan1/ecdat)
 
 </div>

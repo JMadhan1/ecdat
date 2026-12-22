@@ -45,7 +45,7 @@ def build_report_pdf(path: str, limits: dict | None = None, target_label: str | 
         leftMargin=0.7 * inch, rightMargin=0.7 * inch,
         topMargin=0.6 * inch, bottomMargin=0.6 * inch,
         title=f"ECDAT Quantum-Readiness Report - {result['target']}",
-        author="ECDAT (CH-44)",
+        author="ECDAT",
     )
     ss = getSampleStyleSheet()
     H1 = ParagraphStyle("H1", parent=ss["Title"], fontSize=20, leading=23, spaceAfter=2, alignment=TA_LEFT)
@@ -64,7 +64,7 @@ def build_report_pdf(path: str, limits: dict | None = None, target_label: str | 
     story.append(Paragraph("ECDAT - Quantum-Readiness Report", H1))
     story.append(Paragraph(
         f"Enterprise Cryptographic Discovery &amp; Post-Quantum Readiness Analyzer &nbsp;·&nbsp; "
-        f"Target: <b>{result['target']}</b> &nbsp;·&nbsp; Scanned {generated} UTC &nbsp;·&nbsp; CH-44",
+        f"Target: <b>{result['target']}</b> &nbsp;·&nbsp; Scanned {generated} UTC",
         SUB))
     story.append(Spacer(1, 10))
 

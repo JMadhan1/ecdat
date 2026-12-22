@@ -377,7 +377,7 @@ function App() {
                   : html`<code class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-xs text-slate-700">${data.target}</code>`} · scanned ${fmtTime(data.generated)}${data.scan && data.scan.source_files_scanned ? html` · ${data.scan.source_files_scanned} files${data.scan.capped ? " (capped)" : ""}` : ""}${data.summary.languages && data.summary.languages.length ? " · " + data.summary.languages.join(", ") : ""}` : "Scanning…"}
             </p>
           </div>
-          <div class="hidden text-right text-xs text-slate-400 sm:block">CH-44 · SHORE 2026<br/>Mosca: X + Y > Z ⇒ exposed now</div>
+          <div class="hidden text-right text-xs text-slate-400 sm:block">Post-quantum readiness<br/>Mosca: X + Y > Z ⇒ exposed now</div>
         </div>
 
         ${loading && html`<${Loading} repo=${repo} />`}
